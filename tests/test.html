@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>SajuName Studio — engine tests</title>
+<style>
+  body { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; background: #1b1915; color: #efe6d3; padding: 32px; margin: 0; }
+  h1 { font-size: 18px; letter-spacing: .12em; color: #d3b36b; }
+  .row { padding: 7px 10px; border-bottom: 1px solid rgba(255,255,255,.08); font-size: 13px; white-space: pre-wrap; }
+  .ok { color: #8fd3a8; }
+  .fail { color: #ff8a7a; background: rgba(255,80,60,.12); }
+  #summary { margin: 14px 0; font-size: 14px; letter-spacing: .1em; }
+</style>
+</head>
+<body>
+<h1>SAJUNAME STUDIO · ENGINE TESTS</h1>
+<div id="summary">running…</div>
+<div id="out"></div>
+<script type="module">
+import { computeChart, compatibility, chemistryType, julianDayNumber, sunLongitude, solarTermInstant, hourPillar, monthPillar, elementRelation, ELEMENTS } from '../js/saju.js';
+import { recommendNames, analyzeName, romanizeSyllable, GIVEN_NAMES, SURNAMES } from '../js/names.js';
+import { PERSONAS } from '../js/personas.js';
+import { TAROT, drawCards, readingOf } from '../js/tarot.js';
+
+const results = [];
+const t = (name, fn) => { try { fn(); results.push({ name, ok: true }); } catch (e) { results.push({ name, ok: false, err: e.message }); } };
+const eq = (a, b, msg) => { if (a !== b) throw new Error(`${msg ? msg + ': ' : ''}expected ${JSON.stringify(b)}, got ${JSON.stringify(a)}`); };
+const ok = (v, msg) => { if (!v) throw new Error(msg || 'expected truthy'); };
+const chartOf = (y, m, d, h = null) => computeChart({ year: y, month: m, day: d, hour: h });
+
+/* ---------- day pillar ---------- */
+t('day pillar 1983-06-29 = 戊子', () => eq(chartOf(1983, 6, 29).dayPillar.hz, '戊子'));
+t('day pillar 2000-01-01 = 戊午', () => eq(chartOf(2000, 1, 1).dayPillar.hz, '戊午'));
+t('day pillar 1990-05-15 = 庚辰', () => eq(chartOf(1990, 5, 15).dayPillar.hz, '庚辰'));
+t('day pillar 2024-01-01 = 甲子', () => eq(chartOf(2024, 1, 1).dayPillar.hz, '甲子'));
+t('day pillar 2026-12-01 = 己酉', () => eq(chartOf(2026, 12, 1).dayPillar.hz, '己酉'));
+t('JDN 1983-06-29 = 2445515', () => eq(julianDayNumber(1983, 6, 29), 2445515));
+
+/* ---------- full charts ---------- */
+t('1983-06-29 12:00 → 癸亥 戊午 戊子 戊午', () => {
+  const c = chartOf(1983, 6, 29, 12);
+  eq(c.pillars.map(p => p.hz).join(' '), '癸亥 戊午 戊子 戊午');
+});
+t('2000-01-01 12:00 → 己卯 丙子 戊午 戊午', () => {
+  const c = chartOf(2000, 1, 1, 12);
+  eq(c.pillars.map(p => p.hz).join(' '), '己卯 丙子 戊午 戊午');
+});
+t('month pillar matches solar term (芒種, 午月)', () => {
+  const c = chartOf(1983, 6, 29, 12);
+  eq(c.solarTerm, '芒種');
+  eq(c.monthPillar ? c.monthPillar.hz : c.pillars[1].hz, '戊午');
+  eq(c.monthIndex, 4);
+});
+t('year changes at 立春, not January 1', () => {
+  eq(chartOf(2026, 2, 3, 12).sajuYear, 2025, 'before 立春');
+  eq(chartOf(2026, 2, 10, 12).sajuYear, 2026, 'after 立春');
+  eq(chartOf(2026, 1, 15, 12).pillars[0].hz, '乙巳', 'January keeps previous year');
+});
+t('no birth time → 3 pillars / 6 chars', () => {
+  const c = chartOf(1983, 6, 29);
+  eq(c.pillars.length, 3);
+  eq(c.totalChars, 6);
+  ok(c.pillars.every(p => p.hz.length === 2));
+});
+t('hour pillar 甲 day + 子 hour = 甲子', () => eq(hourPillar(0, 0).hz, '甲子'));
+t('month pillar 癸 year 寅 month = 甲寅', () => eq(monthPillar(9, 0).hz, '甲寅'));
+
+/* ---------- elements ---------- */
+t('element counts sum to character total', () => {
+  const c = chartOf(1983, 6, 29, 12);
+  const sum = ELEMENTS.reduce((s, e) => s + c.elements[e], 0);
+  eq(sum, 8);
+  eq(c.elements.water, 3); eq(c.elements.earth, 3); eq(c.elements.fire, 2);
+  eq(c.elements.wood, 0); eq(c.elements.metal, 0);
+});
+t('missing elements are reported as lacking', () => {
+  const c = chartOf(1983, 6, 29, 12);
+  ok(c.lacking.includes('wood') && c.lacking.includes('metal'));
+  ok(ELEMENTS.includes(c.balancing));
+});
+t('element relation: wood feeds fire', () => eq(elementRelation('wood', 'fire'), 'feed'));
+
+/* ---------- astronomy ---------- */
+t('sun longitude at 2024 spring equinox ≈ 0°', () => {
+  const jd = (Date.UTC(2024, 2, 20, 3, 6) / 86400000) + 2440587.5;
+  const lon = sunLongitude(jd);
+  const diff = Math.min(Math.abs(lon), Math.abs(360 - lon));
+  ok(diff < 0.05, `got ${lon}`);
+});
+t('立春 2026 falls on Feb 4 KST', () => {
+  const ms = solarTermInstant(315, Date.UTC(2026, 1, 4));
+  const d = new Date(ms + 9 * 3600e3);
+  eq(d.getUTCMonth(), 1);
+  eq(d.getUTCDate(), 4);
+});
+
+/* ---------- chemistry ---------- */
+t('compatibility returns score in range with notes', () => {
+  const a = chartOf(1983, 6, 29, 12);
+  const b = computeChart({ year: 1995, month: 8, day: 7, hour: 7 });
+  const c = compatibility(a, b);
+  ok(c.score >= 38 && c.score <= 99, 'score ' + c.score);
+  ok(c.notes.length >= 3);
+  ok(c.type.name.length > 2);
+});
+t('chemistry bands are stable', () => {
+  eq(chemistryType(95).name, 'Soulmate Harmony');
+  eq(chemistryType(86).name, 'Electric Stage Duo');
+  eq(chemistryType(50).name, 'Fated Lesson');
+});
+
+/* ---------- names ---------- */
+t('every persona chart computes', () => {
+  PERSONAS.forEach(p => {
+    const c = computeChart({ year: +p.birthday.slice(0, 4), month: +p.birthday.slice(5, 7), day: +p.birthday.slice(8, 10), hour: p.birthTime });
+    eq(c.pillars.length, 4);
+  });
+});
+t('romanization: 서 → seo, 연 → yeon', () => {
+  eq(romanizeSyllable('서'), 'seo');
+  eq(romanizeSyllable('연'), 'yeon');
+});
+t('name DB is big enough and well formed', () => {
+  ok(GIVEN_NAMES.length >= 60, 'given names ' + GIVEN_NAMES.length);
+  ok(SURNAMES.length >= 40, 'surnames ' + SURNAMES.length);
+  GIVEN_NAMES.forEach(n => {
+    eq([...n.ko].length, 2, n.ko);
+    ok(['F', 'M', 'N'].includes(n.gender), n.ko);
+    if (n.hz) eq([...n.hz].length, 2, n.ko + ' hanja');
+  });
+});
+t('recommendation for Emily is a valid Korean full name', () => {
+  const c = chartOf(1983, 6, 29);
+  const recs = recommendNames({ chart: c, nameInput: 'Emily', gender: 'F', count: 3 });
+  eq(recs.length, 3);
+  recs.forEach(r => {
+    eq([...r.ko].length, 3, r.ko);
+    ok(r.rom.split(' ').length === 2);
+    ok(r.hanja.length >= 2);
+    ok(r.meaning.length > 4);
+    ok(r.elements.length === 2);
+  });
+});
+t('accents normalise (José, Chloé, Müller)', () => {
+  eq(analyzeName('José').latin, 'jose');
+  eq(analyzeName('Chloé').latin, 'chloe');
+  eq(analyzeName('Müller').latin, 'muller');
+  ok(analyzeName('Sofía').latin === 'sofia');
+});
+t('Japanese kana read phonetically', () => {
+  const a = analyzeName('さくら');
+  eq(a.script, 'kana');
+  eq(a.hintKo, '사쿠라');
+  ok(analyzeName('ハルカ').hintKo.length >= 3);
+});
+t('Hangul, Cyrillic, Han, Arabic, Thai inputs never throw', () => {
+  ['김민준', 'Ольга', '李雪', 'ليلى', 'สวัสดี', 'Ελένη', 'हर्ष'].forEach(v => {
+    const a = analyzeName(v);
+    ok(a && a.script, v);
+  });
+  eq(analyzeName('Ольга').latin, 'olga');
+});
+t('non-Latin recommendations produce a full name', () => {
+  const c = chartOf(1983, 6, 29);
+  ['さくら', 'José', 'Ханна', 'ليلى'].forEach(v => {
+    const recs = recommendNames({ chart: c, nameInput: v, gender: 'N', count: 2 });
+    eq(recs.length, 2, v);
+    ok([...recs[0].ko].length === 3);
+  });
+});
+
+/* ---------- tarot ---------- */
+t('tarot deck has 22 illustrated cards', () => {
+  eq(TAROT.length, 22);
+  TAROT.forEach(c => {
+    ok(c.art.startsWith('<svg'), c.id);
+    ok(c.upright.t && c.upright.b, c.id);
+    ok(c.reversed.t && c.reversed.b, c.id);
+    ok(c.lens.love && c.lens.career && c.lens.energy, c.id);
+  });
+});
+t('draw is unique and reversible', () => {
+  const d = drawCards(3);
+  eq(d.length, 3);
+  eq(new Set(d.map(x => x.card.id)).size, 3);
+  d.forEach(x => eq(typeof x.reversed, 'boolean'));
+  const r = readingOf(d[0], 'love');
+  ok(r.title && r.body && r.lens);
+});
+
+const pass = results.filter(r => r.ok).length;
+const summary = document.getElementById('summary');
+summary.textContent = `${pass}/${results.length} PASSED ${pass === results.length ? '✓ ALL GREEN' : '✗ FAILURES'}`;
+summary.style.color = pass === results.length ? '#8fd3a8' : '#ff8a7a';
+document.getElementById('out').innerHTML = results.map(r =>
+  `<div class="row ${r.ok ? 'ok' : 'fail'}">${r.ok ? 'PASS' : 'FAIL'}  ${r.name}${r.err ? '\n      → ' + r.err : ''}</div>`).join('');
+document.title = pass === results.length ? `TESTS PASS ${pass}/${results.length}` : `TESTS FAIL ${pass}/${results.length}`;
+window.__TESTS__ = { pass, total: results.length, results };
+</script>
+</body>
+</html>
