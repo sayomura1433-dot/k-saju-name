@@ -1,0 +1,396 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>SajuName Studio — K-Saju, Korean Names & Idol Chemistry</title>
+<meta name="description" content="Four fictional K-pop idols read your four pillars, find your Korean name, score your idol chemistry, and deal your daily tarot. Free, in your browser." />
+<meta name="theme-color" content="#F3ECDD" />
+<meta property="og:title" content="SajuName Studio — your Korean name, written in the stars" />
+<meta property="og:description" content="K-saju four pillars, a Korean name matched to your element, idol chemistry scores, tarot and dice — read by OBANG's four fictional idols." />
+<meta property="og:type" content="website" />
+<meta property="og:image" content="assets/hero-banner.webp" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400;1,500&family=Noto+Serif+KR:wght@300;400;500;600;700&family=Noto+Sans+KR:wght@300;400;500;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="css/style.css" />
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%231C1A16'/><text x='32' y='44' font-size='34' text-anchor='middle' fill='%23C9A24A' font-family='serif'>四</text></svg>" />
+</head>
+<body>
+<div class="grain" aria-hidden="true"></div>
+<div class="progress" id="progress" aria-hidden="true"></div>
+
+<header class="topbar" id="topbar">
+  <a class="brand" href="#top">
+    <span class="brand-seal" aria-hidden="true">四</span>
+    <span class="brand-word">SAJUNAME<em>STUDIO</em></span>
+  </a>
+  <nav class="tabs" id="tabs" aria-label="Modes">
+    <button class="tab is-active" data-mode="saju"><b>01</b><span>Saju &amp; Name</span></button>
+    <button class="tab" data-mode="chem"><b>02</b><span>Idol Chemistry</span></button>
+    <button class="tab" data-mode="tarot"><b>03</b><span>Daily Tarot</span></button>
+    <button class="tab" data-mode="dice"><b>04</b><span>Dice Oracle</span></button>
+  </nav>
+  <button class="reader-chip" id="readerChip" aria-label="Change reader">
+    <img id="chipAvatar" src="assets/persona-seorin.webp" alt="" />
+    <span id="chipName">SEORIN</span>
+  </button>
+</header>
+
+<main id="top">
+  <!-- ================= HERO ================= -->
+  <section class="hero">
+    <div class="hero-copy">
+      <p class="eyebrow"><span class="dot"></span> K-STUDIO · OBANG ENTERTAINMENT</p>
+      <h1>
+        Your Korean name,<br />
+        <em>written in the stars.</em>
+      </h1>
+      <p class="lede">
+        Four pillars. Five elements. One name that sounds like you.
+        Four <strong>fictional</strong> K-pop idols read your chart, design your hanja name,
+        score your idol chemistry — and deal your cards.
+      </p>
+      <div class="hero-actions">
+        <button class="btn primary" data-goto="saju">Read my chart <span aria-hidden="true">→</span></button>
+        <button class="btn ghost" data-goto="tarot">Draw a card</button>
+      </div>
+      <ul class="hero-facts">
+        <li><b>100%</b> in your browser</li>
+        <li><b>0 ₩</b> no signup</li>
+        <li><b>4</b> reading modes</li>
+        <li><b>PNG</b> destiny card</li>
+      </ul>
+    </div>
+
+    <div class="hero-stage">
+      <div class="moon-gate">
+        <div class="gate-ring ring-a"></div>
+        <div class="gate-ring ring-b"></div>
+        <div class="gate-core">
+          <img id="heroArt" src="assets/hero-banner.webp" alt="OBANG's four idols, illustrated in cute Korean webtoon style" />
+        </div>
+        <span class="gate-label top">오방 · OBANG</span>
+        <span class="gate-label bottom">FOUR IDOLS · FIVE ELEMENTS</span>
+      </div>
+      <div class="float-card fc-1"><span>四柱</span><b>Four Pillars</b></div>
+      <div class="float-card fc-2"><span>名字</span><b>Korean Name</b></div>
+      <div class="float-card fc-3"><span>緣</span><b>Idol Chemistry</b></div>
+    </div>
+  </section>
+
+  <!-- ================= READERS ================= -->
+  <section class="readers" id="readers">
+    <div class="sec-head">
+      <p class="eyebrow">01 — Choose your reader</p>
+      <h2>Who reads your chart?</h2>
+      <p class="sec-sub">Four original characters. Each one has their own natal chart, their own tone, and their own opinion about your name.</p>
+    </div>
+    <div class="reader-grid" id="readerGrid"></div>
+    <p class="fiction-note">OBANG is a fictional group created for this studio. No real artist, name, voice or likeness is used.</p>
+  </section>
+
+  <!-- ================= MODE 1 ================= -->
+  <section class="panel is-active" id="panel-saju" data-panel="saju">
+    <div class="panel-head">
+      <p class="eyebrow">Mode 01 — Saju &amp; Korean Name</p>
+      <h2>Four pillars, one name.</h2>
+      <p class="sec-sub">Enter a birth date and any name — Latin, accented, Japanese, Cyrillic, Thai, Arabic, Korean. We match on sound, not spelling.</p>
+    </div>
+
+    <div class="saju-layout">
+      <form class="card form" id="sajuForm" novalidate>
+        <div class="field">
+          <label for="nameInput">Your name <span class="hint">any script — Emily · Chloé · さくら · Ханна · 李</span></label>
+          <input id="nameInput" name="name" type="text" placeholder="Emily" maxlength="48" autocomplete="off" spellcheck="false" required />
+          <p class="field-note" id="nameEcho"></p>
+        </div>
+
+        <fieldset class="field">
+          <legend>Name style</legend>
+          <div class="segmented" id="genderSeg" role="group" aria-label="Name style">
+            <button type="button" data-gender="F" class="is-active">Feminine</button>
+            <button type="button" data-gender="M">Masculine</button>
+            <button type="button" data-gender="N">Neutral</button>
+          </div>
+        </fieldset>
+
+        <div class="field-row">
+          <div class="field">
+            <label for="birthDate">Birth date</label>
+            <input id="birthDate" type="date" min="1900-01-01" max="2026-12-31" required />
+          </div>
+          <div class="field">
+            <label for="birthTime">Birth time</label>
+            <select id="birthTime">
+              <option value="">Unknown / not sure</option>
+              <option value="0">자시 子 · 23:00–00:59</option>
+              <option value="1">축시 丑 · 01:00–02:59</option>
+              <option value="3">인시 寅 · 03:00–04:59</option>
+              <option value="5">묘시 卯 · 05:00–06:59</option>
+              <option value="7">진시 辰 · 07:00–08:59</option>
+              <option value="9">사시 巳 · 09:00–10:59</option>
+              <option value="11">오시 午 · 11:00–12:59</option>
+              <option value="13">미시 未 · 13:00–14:59</option>
+              <option value="15">신시 申 · 15:00–16:59</option>
+              <option value="17">유시 酉 · 17:00–18:59</option>
+              <option value="19">술시 戌 · 19:00–20:59</option>
+              <option value="21">해시 亥 · 21:00–22:59</option>
+            </select>
+          </div>
+        </div>
+
+        <details class="advanced">
+          <summary>Birthplace time zone <span>optional</span></summary>
+          <div class="field">
+            <label for="tzSelect">Time zone at birth</label>
+            <select id="tzSelect">
+              <option value="540" selected>Korea · Seoul (UTC+9)</option>
+              <option value="480">Japan · Tokyo (UTC+9)</option>
+              <option value="0">UK · London (UTC+0)</option>
+              <option value="-300">US · New York (UTC−5)</option>
+              <option value="-360">US · Chicago (UTC−6)</option>
+              <option value="-480">US · Los Angeles (UTC−8)</option>
+              <option value="330">India · Delhi (UTC+5:30)</option>
+              <option value="420">Thailand · Bangkok (UTC+7)</option>
+              <option value="480">China · Beijing (UTC+8)</option>
+              <option value="600">Australia · Sydney (UTC+10)</option>
+              <option value="60">Europe · Berlin (UTC+1)</option>
+              <option value="120">Europe · Athens (UTC+2)</option>
+            </select>
+          </div>
+          <p class="micro">Saju is read in Korea Standard Time. Pick the offset you were born in and we convert the moment, so the pillars stay honest.</p>
+        </details>
+
+        <button class="btn primary big" type="submit">Read my chart <span aria-hidden="true">→</span></button>
+        <p class="micro center">Date and time stay on your device. Nothing is uploaded.</p>
+      </form>
+
+      <aside class="side-note">
+        <div class="seal-card">
+          <span class="seal-hz">四柱八字</span>
+          <p>Year pillar for your foundations. Month for your career. Day for who you actually are. Hour for the part nobody sees.</p>
+        </div>
+        <div class="reader-bubble" id="sajuVoice">
+          <img src="assets/persona-seorin.webp" alt="" />
+          <p>Enter it. I'll tell you what the chart actually says.</p>
+        </div>
+        <ul class="mini-list">
+          <li><b>Solar-term accurate.</b> Year and month switch at 立春 and the 12 節, not on January 1.</li>
+          <li><b>Multilingual.</b> Accents are normalised (NFD) and kana, Hangul and Cyrillic are read phonetically.</li>
+          <li><b>Honest preview.</b> Free reading first, paid pack clearly marked as a preview.</li>
+        </ul>
+      </aside>
+    </div>
+
+    <div id="sajuResult" class="result" hidden></div>
+  </section>
+
+  <!-- ================= MODE 2 ================= -->
+  <section class="panel" id="panel-chem" data-panel="chem">
+    <div class="panel-head">
+      <p class="eyebrow">Mode 02 — Idol Chemistry</p>
+      <h2>Your chart × their chart.</h2>
+      <p class="sec-sub">Day-master relations, day-branch bonds, element gaps. One number, four reasons, and one idol opinion you did not ask for.</p>
+    </div>
+
+    <div class="chem-layout">
+      <form class="card form" id="chemMe">
+        <h3>Your birth chart</h3>
+        <div class="field">
+          <label for="chemName">Name or nickname</label>
+          <input id="chemName" type="text" placeholder="Sofia" maxlength="48" autocomplete="off" />
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label for="chemDate">Birth date</label>
+            <input id="chemDate" type="date" min="1900-01-01" max="2026-12-31" required />
+          </div>
+          <div class="field">
+            <label for="chemTime">Time</label>
+            <select id="chemTime">
+              <option value="">Unknown</option>
+              <option value="0">자시 子 · 23–01</option>
+              <option value="1">축시 丑 · 01–03</option>
+              <option value="3">인시 寅 · 03–05</option>
+              <option value="5">묘시 卯 · 05–07</option>
+              <option value="7">진시 辰 · 07–09</option>
+              <option value="9">사시 巳 · 09–11</option>
+              <option value="11">오시 午 · 11–13</option>
+              <option value="13">미시 未 · 13–15</option>
+              <option value="15">신시 申 · 15–17</option>
+              <option value="17">유시 酉 · 17–19</option>
+              <option value="19">술시 戌 · 19–21</option>
+              <option value="21">해시 亥 · 21–23</option>
+            </select>
+          </div>
+        </div>
+        <button class="btn primary" type="submit">Save my chart</button>
+        <p class="micro" id="chemMeNote">Used only on this device.</p>
+      </form>
+
+      <form class="card form" id="chemBias">
+        <h3>Your bias <span class="hint">custom</span></h3>
+        <div class="field">
+          <label for="biasName">Bias nickname</label>
+          <input id="biasName" type="text" placeholder="my bias ✦" maxlength="40" autocomplete="off" />
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label for="biasDate">Birthday</label>
+            <input id="biasDate" type="date" min="1900-01-01" max="2026-12-31" />
+          </div>
+          <div class="field">
+            <label for="biasTime">Time</label>
+            <select id="biasTime">
+              <option value="">Unknown</option>
+              <option value="0">자시 子</option>
+              <option value="1">축시 丑</option>
+              <option value="3">인시 寅</option>
+              <option value="5">묘시 卯</option>
+              <option value="7">진시 辰</option>
+              <option value="9">사시 巳</option>
+              <option value="11">오시 午</option>
+              <option value="13">미시 未</option>
+              <option value="15">신시 申</option>
+              <option value="17">유시 酉</option>
+              <option value="19">술시 戌</option>
+              <option value="21">해시 亥</option>
+            </select>
+          </div>
+        </div>
+        <button class="btn ghost" type="submit">Check our chemistry</button>
+        <p class="micro">Type any birthday. We do not ship real artists' data — only your input.</p>
+      </form>
+    </div>
+
+    <div id="chemResult" class="result" hidden></div>
+    <div id="memberScores" class="member-scores"></div>
+  </section>
+
+  <!-- ================= MODE 3 ================= -->
+  <section class="panel" id="panel-tarot" data-panel="tarot">
+    <div class="panel-head">
+      <p class="eyebrow">Mode 03 — K-Idol Daily Tarot</p>
+      <h2>Pick a card. Then pick it again.</h2>
+      <p class="sec-sub">Twenty-two original major arcana, illustrated for this studio. One card for the day, three for a story.</p>
+    </div>
+
+    <div class="tarot-controls card">
+      <div class="field">
+        <span class="label">What is this about?</span>
+        <div class="chips" id="tarotQuestions" role="group" aria-label="Question">
+          <button type="button" class="chip is-active" data-q="love">Love &amp; Chemistry</button>
+          <button type="button" class="chip" data-q="career">Career &amp; Spotlight</button>
+          <button type="button" class="chip" data-q="energy">Today's Energy</button>
+        </div>
+      </div>
+      <div class="field">
+        <label for="tarotFree">Or ask it your way <span class="hint">optional</span></label>
+        <input id="tarotFree" type="text" maxlength="120" placeholder="Will we ever be in the same city?" />
+      </div>
+      <div class="draw-row">
+        <button class="btn primary" id="drawOne">Draw 1 card</button>
+        <button class="btn ghost" id="drawThree">Draw 3 cards</button>
+        <button class="btn text" id="resetTarot">Reset deck</button>
+      </div>
+    </div>
+
+    <div class="tarot-table">
+      <div class="deck-wrap" id="deckWrap">
+        <div class="deck" id="deck" aria-hidden="true"></div>
+        <p class="deck-hint" id="deckHint">Shuffle, then draw. The deck stays on your side.</p>
+      </div>
+      <div class="spread" id="spread"></div>
+    </div>
+    <div id="tarotReading" class="result" hidden></div>
+  </section>
+
+  <!-- ================= MODE 4 ================= -->
+  <section class="panel" id="panel-dice" data-panel="dice">
+    <div class="panel-head">
+      <p class="eyebrow">Mode 04 — Lucky Dice Oracle</p>
+      <h2>Two dice, one honest day.</h2>
+      <p class="sec-sub">One die for fortune, one for the move. Tossed by hand — the animation is not fake, the numbers are not fixed.</p>
+    </div>
+
+    <div class="dice-layout">
+      <div class="dice-stage" id="diceStage">
+        <div class="dice-pair">
+          <div class="die" id="dieA" data-face="1">
+            <div class="cube" id="cubeA">
+              <div class="face n1"><i></i></div>
+              <div class="face n2"><i></i><i></i></div>
+              <div class="face n3"><i></i><i></i><i></i></div>
+              <div class="face n4"><i></i><i></i><i></i><i></i></div>
+              <div class="face n5"><i></i><i></i><i></i><i></i><i></i></div>
+              <div class="face n6"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+            </div>
+          </div>
+          <div class="die" id="dieB" data-face="1">
+            <div class="cube" id="cubeB">
+              <div class="face s1" data-sym="火"></div>
+              <div class="face s2" data-sym="水"></div>
+              <div class="face s3" data-sym="木"></div>
+              <div class="face s4" data-sym="金"></div>
+              <div class="face s5" data-sym="土"></div>
+              <div class="face s6" data-sym="月"></div>
+            </div>
+          </div>
+        </div>
+        <div class="dice-shadow" aria-hidden="true"></div>
+      </div>
+
+      <div class="dice-controls">
+        <button class="btn primary big" id="rollDice">Roll the dice <span aria-hidden="true">✦</span></button>
+        <p class="micro">Fortune die 1–6 · direction die 火 水 木 金 土 月</p>
+        <div id="diceIdle" class="reader-bubble">
+          <img src="assets/persona-seorin.webp" alt="" />
+          <p>Two dice: one for the day, one for the move. Roll.</p>
+        </div>
+      </div>
+    </div>
+    <div id="diceResult" class="result" hidden></div>
+  </section>
+
+  <!-- ================= METHOD ================= -->
+  <section class="method">
+    <div class="sec-head">
+      <p class="eyebrow">Appendix</p>
+      <h2>How the math works</h2>
+    </div>
+    <div class="method-grid">
+      <div>
+        <h3>Day pillar</h3>
+        <p>Sexagenary day index from the Julian Day Number at local noon: <code>(JDN + 49) mod 60</code>. Verified against known dates — 1983-06-29 returns 戊子, 2000-01-01 returns 戊午, 2024-01-01 returns 甲子.</p>
+      </div>
+      <div>
+        <h3>Year &amp; month</h3>
+        <p>Solar longitude is computed with the Meeus low-precision solar model (≈0.002°), then 立春 and the twelve 節 are found by bisection. The year changes at 立春, the month at each 節 — never on January 1.</p>
+      </div>
+      <div>
+        <h3>Elements</h3>
+        <p>Eight characters (six without a birth time) counted across stems and branches, with hidden stems used for the weighted view. The balancing element is the missing one, or the weakest if none is missing.</p>
+      </div>
+      <div>
+        <h3>Names</h3>
+        <p>Sound bridges run from the original script to Hangul units, then match a curated pool of real Korean given names by hanja element, gender style and phonetic overlap. Pure-Korean names have no hanja and say so.</p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="footer">
+  <div class="foot-brand">
+    <span class="brand-seal">四</span>
+    <div><b>SAJUNAME STUDIO</b><p>K-saju · Korean names · idol chemistry</p></div>
+  </div>
+  <div class="foot-note">
+    <p>Readings are cultural entertainment, not medical, legal or financial advice. All four idols are fictional characters; no real artist's name, image or data is used or implied. Names are suggestions — check with a native speaker before you sign a passport.</p>
+    <p class="copy">© <span id="year"></span> SajuName Studio · built client-side, no accounts, no tracking.</p>
+  </div>
+</footer>
+
+<script type="module" src="js/app.js"></script>
+</body>
+</html>
